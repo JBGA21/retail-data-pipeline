@@ -71,3 +71,20 @@ jobs:
           cursor.close()
           connection.close()
           PY
+
+      - name: Initialize MySQL schema
+        run: |
+          mysql -h "$DB_HOST" \
+                -P "$DB_PORT" \
+                -u "$DB_USER" \
+                -p "$DB_PASSWORD" \
+                "$DB_NAME" < sql/retail_db.sql
+
+      - name: Verify database schema
+        run: |
+          mysql -h "$DB_HOST" \
+                -P "$DB_PORT" \
+                -u "$DB_USER" \
+                -p"$DB_PASSWORD" \
+                "$DB_NAME" \
+                -e "SHOW TABLES;"
