@@ -10,7 +10,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Job 1: Config SQL
   run-pipeline:
     runs-on: ubuntu-latest
 
@@ -28,47 +27,47 @@ jobs:
           MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
           MYSQL_DATABASE: retail_db
         ports:
-          - "3306: 3306"
+          - "3306:3306"
         options: >-
-          -- health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -p$MYSQL_ROOT_PASSWORD"
-          -- health-interval=10s
-          -- health-timeout=5s
-          -- health-retries=10
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -p$MYSQL_ROOT_PASSWORD"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
 
-        steps:
-          - name: Checkout repository
-            uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-          - name: Set up Python
-            uses: actions/setup-python@v5
-            with:
-              python-version: "3.11"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-          - name: Install MySQL connector
-            run: pip install mysql-connector-python
+      - name: Install MySQL connector
+        run: pip install mysql-connector-python
 
-          - name: Test MySQL connection
-            run: |
-              python - << 'PY'
-              import os
-              import mysql.connector
+      - name: Test MySQL connection
+        run: |
+          python - <<'PY'
+          import os
+          import mysql.connector
 
-              connection = mysql.connector.connect(
-                host = os.environ["DB_HOST"],
-                port=int(os.environ["DB_PORT"]),
-                user=os.environ["DB_USER"],
-                password=os.environ["DB_PASSWORD"],
-                database=os.environ["DB_NAME"]
-              )
+          connection = mysql.connector.connect(
+              host=os.environ["DB_HOST"],
+              port=int(os.environ["DB_PORT"]),
+              user=os.environ["DB_USER"],
+              password=os.environ["DB_PASSWORD"],
+              database=os.environ["DB_NAME"]
+          )
 
-              cursor = connection.cursor()
-              cursor.execute("SELECT DATABASE(), VERSION()")
-              database, version = cursor.fetchone()
+          cursor = connection.cursor()
+          cursor.execute("SELECT DATABASE(), VERSION()")
+          database, version = cursor.fetchone()
 
-              print("Connection successful!")
-              print(f"Database: {database}")
-              print(f"MySQL version: {version}")
+          print("Connection successful!")
+          print(f"Database: {database}")
+          print(f"MySQL version: {version}")
 
-              cursor.close()
-              connection.close()
-              PY
+          cursor.close()
+          connection.close()
+          PY
