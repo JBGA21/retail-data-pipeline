@@ -43,8 +43,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install MySQL connector
-        run: pip install mysql-connector-python
+      - name: Install project and dependencies
+        run: pip install -e .
 
       - name: Test MySQL connection
         run: |
