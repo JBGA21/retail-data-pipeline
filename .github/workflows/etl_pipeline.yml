@@ -88,3 +88,6 @@ jobs:
                 -p"$DB_PASSWORD" \
                 "$DB_NAME" \
                 -e "SHOW TABLES;"
+
+      - name: Execute ETL pipeline
+        run: python -m data_pipeline.pipeline
